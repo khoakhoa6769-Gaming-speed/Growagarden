@@ -1,0 +1,215 @@
+-- Dark Garden Menu - Roblox Studio
+-- LocalScript -> StarterPlayer > StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DarkGardenMenu"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(300, 300)
+main.Position = UDim2.new(0.5, -150, 0.5, -150)
+main.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(70, 70, 75)
+stroke.Thickness = 1
+stroke.Parent = main
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 45)
+title.Position = UDim2.fromOffset(15, 5)
+title.BackgroundTransparency = 1
+title.Text = "🌱  DARK GARDEN"
+title.TextColor3 = Color3.fromRGB(235, 235, 235)
+title.TextSize = 20
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+-- Close button
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(35, 35)
+close.Position = UDim2.new(1, -43, 0, 10)
+close.BackgroundColor3 = Color3.fromRGB(35, 35, 38)
+close.Text = "×"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.TextSize = 24
+close.Font = Enum.Font.GothamBold
+close.Parent = main
+
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+-- Function button
+local function createButton(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -30, 0, 45)
+    button.Position = UDim2.fromOffset(15, y)
+    button.BackgroundColor3 = Color3.fromRGB(30, 30, 33)
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(220, 220, 220)
+    button.TextSize = 15
+    button.Font = Enum.Font.GothamMedium
+    button.Parent = main
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 9)
+    c.Parent = button
+
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(55, 55, 60)
+    s.Thickness = 1
+    s.Parent = button
+
+    return button
+end
+
+-- Auto Collect
+local collect = createButton("🍎  Auto Collect     [ OFF ]", 55)
+local collectEnabled = false
+
+collect.MouseButton1Click:Connect(function()
+    collectEnabled = not collectEnabled
+
+    if collectEnabled then
+        collect.Text = "🍎  Auto Collect     [ ON ]"
+    else
+        collect.Text = "🍎  Auto Collect     [ OFF ]"
+    end
+end)
+
+-- Auto Sell
+local sell = createButton("💰  Auto Sell          [ OFF ]", 110)
+local sellEnabled = false
+
+sell.MouseButton1Click:Connect(function()
+    sellEnabled = not sellEnabled
+
+    if sellEnabled then
+        sell.Text = "💰  Auto Sell          [ ON ]"
+    else
+        sell.Text = "💰  Auto Sell          [ OFF ]"
+    end
+end)
+
+-- WalkSpeed
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(1, -30, 0, 25)
+speedLabel.Position = UDim2.fromOffset(15, 170)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Text = "WalkSpeed: 16"
+speedLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+speedLabel.TextSize = 14
+speedLabel.Font = Enum.Font.GothamMedium
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Parent = main
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -30, 0, 40)
+speedBox.Position = UDim2.fromOffset(15, 200)
+speedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 33)
+speedBox.Text = "16"
+speedBox.PlaceholderText = "1 - 100"
+speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.TextSize = 15
+speedBox.Font = Enum.Font.GothamMedium
+speedBox.ClearTextOnFocus = false
+speedBox.Parent = main
+
+Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0, 9)
+
+speedBox.FocusLost:Connect(function()
+    local value = tonumber(speedBox.Text)
+
+    if value then
+        value = math.clamp(value, 1, 100)
+        speedBox.Text = tostring(value)
+        speedLabel.Text = "WalkSpeed: " .. value
+
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+        if humanoid then
+            humanoid.WalkSpeed = value
+        end
+    else
+        speedBox.Text = "16"
+    end
+end)
+
+-- Hide / Show
+local hidden = false
+
+local hideButton = Instance.new("TextButton")
+hideButton.Size = UDim2.fromOffset(45, 45)
+hideButton.Position = UDim2.new(0, 15, 0.5, -22)
+hideButton.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+hideButton.Text = "☰"
+hideButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+hideButton.TextSize = 20
+hideButton.Font = Enum.Font.GothamBold
+hideButton.Visible = false
+hideButton.Parent = gui
+
+Instance.new("UICorner", hideButton).CornerRadius = UDim.new(0, 10)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible = false
+    hideButton.Visible = true
+end)
+
+hideButton.MouseButton1Click:Connect(function()
+    main.Visible = true
+    hideButton.Visible = false
+end)
+
+-- Drag support
+local UserInputService = game:GetService("UserInputService")
+
+local dragging = false
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
